@@ -93,3 +93,13 @@ Linux compilers, `make tsan` runs the tests with ThreadSanitizer.
 This is an in-memory learning project. It has no persistence, authentication,
 resource-exhaustion recovery, or durable audit log. History grows in memory.
 A passing stress test does not prove every possible execution safe.
+
+
+## Reproducible concurrency benchmark
+
+```sh
+g++ -std=c++17 -O2 -pthread benchmarks/bank_bench.cpp -o /tmp/bankbench
+/tmp/bankbench > results-local.csv
+```
+
+[Recorded results](benchmarks/results.csv). Fixed seed 42, 100,000 pre-generated one-paise transfers between distinct accounts per trial, sufficient initial funds, 5 and 1,000 accounts, 1/4/20/100 threads, three repetitions per configuration. Timing starts at the shared worker gate and ends after joining workers; account setup and correctness checks are excluded. Every trial checks total balance, individual balances versus sequential expected balances, history counts and success count. Across 24 trials all 2.4 million transfers succeeded with zero discrepancies. Median throughput at 1,000 accounts and 100 threads was 779,811 transfers/s versus 1,143,470 with one thread. No concurrency speedup is claimed. Shared Linux 6.18.64 VM, Intel Xeon Platinum 8573C, five visible CPUs, four CPU quota, 4 GiB RAM limit, GCC 14.2.0, -O2. In-memory synthetic transfers; no persistence, external I/O, production users, or proof of correctness for every schedule. Source src/main.cpp blob 8e343f623939dc316791095c758cbabf36cf6c63.
